@@ -1,5 +1,6 @@
-tintc
+dix
 *.o
 *.out
 /tmp/
 *.csv
+tintc
