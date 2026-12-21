@@ -1,6 +1,6 @@
 /*
- * tintc — Tint compiler: .tint → C → native binary
- * Usage: tintc program.tint [-o output]
+ * dix — Dix language: .dx → C → native binary
+ * Usage: dix program.dx [-o output]
  */
 
 #include <stdio.h>
@@ -8,6 +8,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <unistd.h>
+#include <sys/wait.h>
 
 #define MAX_TOKENS  4096
 #define MAX_COLS    64
@@ -392,9 +393,11 @@ static void emit_c(Program *p, FILE *out) {
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "Tint compiler\n");
-        fprintf(stderr, "Usage: tintc <program.tint> [-o output]\n\n");
-        fprintf(stderr, "Example .tint file:\n");
+        fprintf(stderr, "dix — Data query language\n");
+        fprintf(stderr, "Usage: dix <program.dx> [-o output]\n\n");
+        fprintf(stderr, "  dix query.dx          compile and run\n");
+        fprintf(stderr, "  dix query.dx -o bin   compile only\n\n");
+        fprintf(stderr, "Example .dx file:\n");
         fprintf(stderr, "  LOAD \"data.csv\"\n");
         fprintf(stderr, "  SELECT name, age\n");
         fprintf(stderr, "  WHERE age > 25\n");
@@ -404,15 +407,18 @@ int main(int argc, char **argv) {
     }
 
     const char *src_path = argv[1];
-    const char *out_name = "a.out";
+    const char *out_name = NULL;
+    int run_after = 1;
     for (int i = 2; i < argc; i++) {
-        if (!strcmp(argv[i], "-o") && i + 1 < argc)
+        if (!strcmp(argv[i], "-o") && i + 1 < argc) {
             out_name = argv[++i];
+            run_after = 0;
+        }
     }
 
     /* read source */
     FILE *f = fopen(src_path, "r");
-    if (!f) { fprintf(stderr, "tintc: cannot open %s\n", src_path); return 1; }
+    if (!f) { fprintf(stderr, "dix: cannot open %s\n", src_path); return 1; }
     fseek(f, 0, SEEK_END);
     long sz = ftell(f);
     rewind(f);
@@ -433,27 +439,41 @@ int main(int argc, char **argv) {
     char c_path[256];
     const char *tmpdir = getenv("TMPDIR");
     if (!tmpdir) tmpdir = "/tmp";
-    snprintf(c_path, sizeof(c_path), "%s/tint_%d.c", tmpdir, (int)getpid());
+    snprintf(c_path, sizeof(c_path), "%s/dix_%d.c", tmpdir, (int)getpid());
     FILE *c_out = fopen(c_path, "w");
     if (!c_out) {
-        snprintf(c_path, sizeof(c_path), ".tint_%d.c", (int)getpid());
+        snprintf(c_path, sizeof(c_path), ".dix_%d.c", (int)getpid());
         c_out = fopen(c_path, "w");
     }
-    if (!c_out) { fprintf(stderr, "tintc: cannot create temp file\n"); return 1; }
+    if (!c_out) { fprintf(stderr, "dix: cannot create temp file\n"); return 1; }
     emit_c(&prog, c_out);
     fclose(c_out);
 
     /* compile C to binary */
+    char bin_path[256];
+    if (out_name) {
+        strncpy(bin_path, out_name, sizeof(bin_path) - 1);
+        bin_path[sizeof(bin_path) - 1] = 0;
+    } else {
+        snprintf(bin_path, sizeof(bin_path), "%s/dix_%d", tmpdir, (int)getpid());
+    }
+
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "cc -O2 -o '%s' '%s' -lm 2>&1", out_name, c_path);
+    snprintf(cmd, sizeof(cmd), "cc -O2 -o '%s' '%s' -lm 2>&1", bin_path, c_path);
     int rc = system(cmd);
     unlink(c_path);
 
     if (rc != 0) {
-        fprintf(stderr, "tintc: C compilation failed\n");
+        fprintf(stderr, "dix: compilation failed\n");
         return 1;
     }
 
-    printf("Compiled: %s -> %s\n", src_path, out_name);
+    if (run_after) {
+        rc = system(bin_path);
+        unlink(bin_path);
+        return WIFEXITED(rc) ? WEXITSTATUS(rc) : 1;
+    }
+
+    printf("Compiled: %s -> %s\n", src_path, bin_path);
     return 0;
 }

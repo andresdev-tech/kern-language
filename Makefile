@@ -2,8 +2,8 @@ CC      ?= cc
 CFLAGS  ?= -O2 -Wall -Wextra
 PREFIX  ?= /usr/local
 
-SRC     = src/tintc.c
-BIN     = tintc
+SRC     = src/dix.c
+BIN     = dix
 
 all: $(BIN)
 
