@@ -1,0 +1,3 @@
+LOAD "ventas.csv"
+WHERE cantidad >= 20
+COUNT

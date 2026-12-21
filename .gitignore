@@ -1,0 +1,5 @@
+tintc
+*.o
+*.out
+/tmp/
+*.csv
