@@ -430,9 +430,16 @@ int main(int argc, char **argv) {
     parse(&prog);
 
     /* write C to temp file */
-    char c_path[] = "/tmp/tint_XXXXXX.c";
-    int fd = mkstemps(c_path, 2);
-    FILE *c_out = fdopen(fd, "w");
+    char c_path[256];
+    const char *tmpdir = getenv("TMPDIR");
+    if (!tmpdir) tmpdir = "/tmp";
+    snprintf(c_path, sizeof(c_path), "%s/tint_%d.c", tmpdir, (int)getpid());
+    FILE *c_out = fopen(c_path, "w");
+    if (!c_out) {
+        snprintf(c_path, sizeof(c_path), ".tint_%d.c", (int)getpid());
+        c_out = fopen(c_path, "w");
+    }
+    if (!c_out) { fprintf(stderr, "tintc: cannot create temp file\n"); return 1; }
     emit_c(&prog, c_out);
     fclose(c_out);
 
