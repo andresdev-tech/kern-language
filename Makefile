@@ -2,8 +2,8 @@ CC      ?= cc
 CFLAGS  ?= -O2 -Wall -Wextra
 PREFIX  ?= /usr/local
 
-SRC     = src/dix.c
-BIN     = dix
+SRC     = src/kern.c
+BIN     = kern
 
 all: $(BIN)
 

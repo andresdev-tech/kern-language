@@ -1,6 +1,6 @@
 /*
- * dix — Dix language: .dx → C → native binary
- * Usage: dix program.dx [-o output]
+ * kern — Kern language: .krn → C → native binary
+ * Usage: kern program.krn [-o output]
  */
 
 #include <stdio.h>
@@ -129,7 +129,7 @@ static void tokenize(const char *src) {
             else add_token(TOK_IDENT, buf, 0);
             continue;
         }
-        fprintf(stderr, "tintc: unexpected character '%c'\n", src[i]);
+        fprintf(stderr, "kern: unexpected character '%c'\n", src[i]);
         exit(1);
     }
     add_token(TOK_EOF, NULL, 0);
@@ -143,7 +143,7 @@ static Token *eat(void) { return &tokens[pos++]; }
 
 static void expect(enum TokenType t) {
     if (peek()->type != t) {
-        fprintf(stderr, "tintc: unexpected token '%s'\n", peek()->sval);
+        fprintf(stderr, "kern: unexpected token '%s'\n", peek()->sval);
         exit(1);
     }
 }
@@ -221,7 +221,7 @@ static void parse(Program *p) {
             eat();
             p->do_count = 1;
         } else {
-            fprintf(stderr, "tintc: unexpected token '%s'\n", peek()->sval);
+            fprintf(stderr, "kern: unexpected token '%s'\n", peek()->sval);
             exit(1);
         }
     }
@@ -393,11 +393,11 @@ static void emit_c(Program *p, FILE *out) {
 
 int main(int argc, char **argv) {
     if (argc < 2) {
-        fprintf(stderr, "dix — Data query language\n");
-        fprintf(stderr, "Usage: dix <program.dx> [-o output]\n\n");
-        fprintf(stderr, "  dix query.dx          compile and run\n");
-        fprintf(stderr, "  dix query.dx -o bin   compile only\n\n");
-        fprintf(stderr, "Example .dx file:\n");
+        fprintf(stderr, "kern — Data query language\n");
+        fprintf(stderr, "Usage: kern <program.krn> [-o output]\n\n");
+        fprintf(stderr, "  kern query.krn          compile and run\n");
+        fprintf(stderr, "  kern query.krn -o bin   compile only\n\n");
+        fprintf(stderr, "Example .krn file:\n");
         fprintf(stderr, "  LOAD \"data.csv\"\n");
         fprintf(stderr, "  SELECT name, age\n");
         fprintf(stderr, "  WHERE age > 25\n");
@@ -418,7 +418,7 @@ int main(int argc, char **argv) {
 
     /* read source */
     FILE *f = fopen(src_path, "r");
-    if (!f) { fprintf(stderr, "dix: cannot open %s\n", src_path); return 1; }
+    if (!f) { fprintf(stderr, "kern: cannot open %s\n", src_path); return 1; }
     fseek(f, 0, SEEK_END);
     long sz = ftell(f);
     rewind(f);
@@ -439,13 +439,13 @@ int main(int argc, char **argv) {
     char c_path[256];
     const char *tmpdir = getenv("TMPDIR");
     if (!tmpdir) tmpdir = "/tmp";
-    snprintf(c_path, sizeof(c_path), "%s/dix_%d.c", tmpdir, (int)getpid());
+    snprintf(c_path, sizeof(c_path), "%s/kern_%d.c", tmpdir, (int)getpid());
     FILE *c_out = fopen(c_path, "w");
     if (!c_out) {
-        snprintf(c_path, sizeof(c_path), ".dix_%d.c", (int)getpid());
+        snprintf(c_path, sizeof(c_path), ".kern_%d.c", (int)getpid());
         c_out = fopen(c_path, "w");
     }
-    if (!c_out) { fprintf(stderr, "dix: cannot create temp file\n"); return 1; }
+    if (!c_out) { fprintf(stderr, "kern: cannot create temp file\n"); return 1; }
     emit_c(&prog, c_out);
     fclose(c_out);
 
@@ -455,7 +455,7 @@ int main(int argc, char **argv) {
         strncpy(bin_path, out_name, sizeof(bin_path) - 1);
         bin_path[sizeof(bin_path) - 1] = 0;
     } else {
-        snprintf(bin_path, sizeof(bin_path), "%s/dix_%d", tmpdir, (int)getpid());
+        snprintf(bin_path, sizeof(bin_path), "%s/kern_%d", tmpdir, (int)getpid());
     }
 
     char cmd[1024];
@@ -464,7 +464,7 @@ int main(int argc, char **argv) {
     unlink(c_path);
 
     if (rc != 0) {
-        fprintf(stderr, "dix: compilation failed\n");
+        fprintf(stderr, "kern: compilation failed\n");
         return 1;
     }
 
