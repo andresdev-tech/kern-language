@@ -1,15 +1,15 @@
-# Dix
+# Kern
 
-A programming language for reading and querying large data files (CSV, cloud sheets, databases). Dix compiles `.dx` source files to native binaries — no Python, SQL, or other runtime needed.
+A programming language for reading and querying large data files (CSV, cloud sheets, databases). Kern compiles `.krn` source files to native binaries — no Python, SQL, or other runtime needed.
 
 ## Quick Start
 
 ```bash
-# Build dix
+# Build kern
 make
 
 # Write a program
-cat > query.dx << 'EOF'
+cat > query.krn << 'EOF'
 LOAD "data.csv"
 SELECT name, age
 WHERE age > 25
@@ -18,10 +18,10 @@ SHOW
 EOF
 
 # Run it directly
-./dix query.dx
+./kern query.krn
 
 # Or compile to a standalone binary
-./dix query.dx -o query
+./kern query.krn -o query
 ./query
 ```
 
@@ -41,7 +41,7 @@ EOF
 
 ### Example
 
-```dx
+```krn
 LOAD "ventas.csv"
 SELECT producto, cantidad, ciudad
 WHERE precio > 1000 AND ciudad = "Bogotá"
@@ -60,7 +60,7 @@ sudo make install   # installs to /usr/local/bin
 
 ## How It Works
 
-`dix` reads a `.dx` file, parses it into an AST, generates C code, and compiles it into a native binary using the system C compiler. Without `-o`, it compiles and runs in one step. The resulting binary reads data files directly with zero dependencies.
+`kern` reads a `.krn` file, parses it into an AST, generates C code, and compiles it into a native binary using the system C compiler. Without `-o`, it compiles and runs in one step. The resulting binary reads data files directly with zero dependencies.
 
 ## License
 
