@@ -1,3 +1,8 @@
-LOAD "ventas.csv"
-WHERE cantidad >= 20
-COUNT
+// Contar filas con condición
+get ventas = "ventas.csv"
+
+for i row in ventas {
+    if (row.cantidad >= 20) {
+        print row.producto
+    }
+}
