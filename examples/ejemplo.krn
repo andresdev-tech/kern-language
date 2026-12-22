@@ -1,5 +1,6 @@
-LOAD "ventas.csv"
-SELECT producto, cantidad, ciudad
-WHERE precio > 1000 AND ciudad = "Bogotá"
-LIMIT 15
-SHOW
+// Ejemplo con la nueva sintaxis de Kern
+get ventas = "ventas.csv"
+
+select producto, cantidad, ciudad from ventas
+where precio > 1000 AND ciudad = "Bogotá"
+limit 15

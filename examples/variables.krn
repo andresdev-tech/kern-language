@@ -1,0 +1,11 @@
+// Ejemplo de variables y control de flujo
+var saludo = "Hola Mundo"
+print saludo
+
+get data = "ventas.csv"
+
+for i row in data {
+    if (row.precio > 500) {
+        show
+    }
+}

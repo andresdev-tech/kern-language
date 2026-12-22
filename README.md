@@ -10,11 +10,11 @@ make
 
 # Write a program
 cat > query.krn << 'EOF'
-LOAD "data.csv"
-SELECT name, age
-WHERE age > 25
-LIMIT 10
-SHOW
+get data = "ventas.csv"
+
+select producto, cantidad from data
+where precio > 1000
+limit 10
 EOF
 
 # Run it directly
@@ -27,26 +27,67 @@ EOF
 
 ## Language Reference
 
-### Keywords
+### Variables
+
+```krn
+var saludo = "Hola Mundo"
+var precio_minimo = 500
+```
+
+### Loading data
+
+```krn
+get ventas = "ventas.csv"
+```
+
+### Queries
+
+```krn
+select producto, cantidad from ventas
+where precio > 1000 AND ciudad = "Bogotá"
+limit 15
+```
 
 | Keyword | Description |
 |---------|-------------|
-| `LOAD "file.csv"` | Load a CSV data source |
-| `SELECT col1, col2` | Choose columns (or `SELECT *` for all) |
-| `WHERE col op value` | Filter rows (`=`, `!=`, `>`, `<`, `>=`, `<=`) |
+| `get name = "file.csv"` | Load a CSV data source into a variable |
+| `select col1, col2 from name` | Choose columns (or `select *`) |
+| `where col op value` | Filter rows (`==`, `!=`, `>`, `<`, `>=`, `<=`) |
 | `AND` / `OR` | Combine multiple conditions |
-| `LIMIT n` | Return at most n rows |
-| `SHOW` | Print results to stdout |
-| `COUNT` | Print the number of matching rows |
+| `limit n` | Return at most n rows |
+| `show` | Print current row (inside a for loop) |
+| `count` | Print the number of rows processed |
+| `print expr` | Print a value or field |
 
-### Example
+### Control flow
 
 ```krn
-LOAD "ventas.csv"
-SELECT producto, cantidad, ciudad
-WHERE precio > 1000 AND ciudad = "Bogotá"
-LIMIT 15
-SHOW
+for i row in ventas {
+    if (row.precio > 500) {
+        print row.producto
+    }
+}
+```
+
+### Full example
+
+```krn
+var saludo = "Hola Mundo"
+print saludo
+
+get ventas = "ventas.csv"
+
+// Query style
+select producto, cantidad from ventas
+where precio > 1000
+limit 10
+
+// Imperative style
+for i row in ventas {
+    if (row.cantidad >= 20) {
+        print row.producto
+    }
+}
 ```
 
 ## Building from Source
